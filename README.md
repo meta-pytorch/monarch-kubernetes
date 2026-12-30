@@ -80,13 +80,40 @@ For a complete example demonstrating how to use the KubernetesJob class with Mon
 
 ## Testing
 
+Run the unit tests:
+
 ```bash
 cd operator
-
-# Run unit tests
 make test
+```
 
-# Run end-to-end tests (sets up a local cluster)
+> ⚠️ **Before running the end-to-end tests:** run `make test-e2e` only where
+> both the Kind cluster and your current kubeconfig context are disposable
+> and isolated, such as a fresh CI runner. The target does not check who
+> created the cluster it uses:
+>
+> - It uses the Kind cluster named by `KIND_CLUSTER` (default:
+>   `monarch-operator-e2e`). It skips creating that cluster when the output
+>   of `kind get clusters` contains that name anywhere, so a longer name such
+>   as `monarch-operator-e2e-old` also matches. When it skips creation, it
+>   does not switch your kubeconfig context.
+> - The tests run `kubectl` against your current kubeconfig context. They
+>   deploy and then remove the operator, its CRDs and the `monarch-system`
+>   namespace. They also install and later remove cert-manager, unless it is
+>   already installed or `CERT_MANAGER_INSTALL_SKIP=true` is set in the
+>   environment.
+> - If the tests pass, the target deletes the Kind cluster named by
+>   `KIND_CLUSTER`, even if that cluster existed before the run. If they
+>   fail, the cluster is left in place.
+>
+> `KIND_CLUSTER` only names the cluster to create, load the image into and
+> delete. The Makefile does not use it to choose a kubectl context, and a
+> different name on its own does not isolate the run.
+
+Run the end-to-end tests:
+
+```bash
+cd operator
 make test-e2e
 ```
 
